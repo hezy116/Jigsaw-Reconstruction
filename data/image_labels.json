@@ -1,0 +1,40 @@
+{
+  "note": "Coarse labels assigned for difficulty analysis only; not used by the solver. Scene and medium are one primary label per source image.",
+  "scene_classes": ["portrait/figure", "narrative/crowd", "landscape/nature", "architecture/interior", "still_life", "other"],
+  "medium_classes": ["painting", "print", "drawing", "photograph"],
+  "original": {
+    "437189": {"scene": "architecture/interior", "medium": "painting", "note": "Gothic church interior, very dark"},
+    "437700": {"scene": "narrative/crowd", "medium": "painting", "note": "religious narrative, many figures"},
+    "437984": {"scene": "portrait/figure", "medium": "painting", "note": "single seated figure"},
+    "436708": {"scene": "portrait/figure", "medium": "painting", "note": "single figure, grisaille"},
+    "435617": {"scene": "narrative/crowd", "medium": "painting", "note": "saints in an interior; gold frame"},
+    "437328": {"scene": "narrative/crowd", "medium": "painting", "note": "mythological figures in a dark landscape"},
+    "437378": {"scene": "still_life", "medium": "painting", "note": "flowers in a vase"},
+    "439553": {"scene": "narrative/crowd", "medium": "painting", "note": "religious narrative"},
+    "436653": {"scene": "landscape/nature", "medium": "painting", "note": "woodland road"},
+    "436879": {"scene": "narrative/crowd", "medium": "painting", "note": "auction crowd; repeated figures"},
+    "436851": {"scene": "portrait/figure", "medium": "painting", "note": "single portrait"},
+    "436939": {"scene": "portrait/figure", "medium": "painting", "note": "genre figure"},
+    "435688": {"scene": "portrait/figure", "medium": "painting", "note": "single portrait"},
+    "437251": {"scene": "architecture/interior", "medium": "painting", "note": "mosque architecture"},
+    "439327": {"scene": "portrait/figure", "medium": "painting", "note": "single figure"},
+    "440985": {"scene": "narrative/crowd", "medium": "painting", "note": "crucifixion, many figures"},
+    "435708": {"scene": "portrait/figure", "medium": "painting", "note": "single figure"},
+    "437053": {"scene": "still_life", "medium": "painting", "note": "meal/objects"},
+    "437273": {"scene": "portrait/figure", "medium": "painting", "note": "two saints"},
+    "436525": {"scene": "still_life", "medium": "painting", "note": "flowers; detail-rich"},
+    "436707": {"scene": "portrait/figure", "medium": "painting", "note": "single portrait"},
+    "437330": {"scene": "narrative/crowd", "medium": "painting", "note": "religious narrative"},
+    "437545": {"scene": "landscape/nature", "medium": "painting", "note": "landscape with village"}
+  },
+  "extra": {
+    "92937": {"scene": "narrative/crowd", "medium": "painting", "note": "boxing match; action and crowd"},
+    "136510": {"scene": "landscape/nature", "medium": "painting", "note": "water lilies; low contrast"},
+    "108501": {"scene": "other", "medium": "print", "note": "allegorical engraving; line art"},
+    "112932": {"scene": "portrait/figure", "medium": "print", "note": "single figure; lithograph"},
+    "156283": {"scene": "landscape/nature", "medium": "photograph", "note": "Yosemite; continuous tone"},
+    "155859": {"scene": "landscape/nature", "medium": "photograph", "note": "farm animals; continuous tone"},
+    "110565": {"scene": "narrative/crowd", "medium": "drawing", "note": "horses/action; line drawing"},
+    "148753": {"scene": "portrait/figure", "medium": "drawing", "note": "single portrait; drawing"}
+  }
+}

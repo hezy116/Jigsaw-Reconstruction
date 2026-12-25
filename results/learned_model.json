@@ -1,0 +1,7 @@
+{
+  "model": "..\\results\\learned_model.joblib",
+  "n_puzzles": 69,
+  "n_objects": 23,
+  "seed": 0,
+  "note": "trained on all course puzzles; reported metrics must use grouped OOF"
+}

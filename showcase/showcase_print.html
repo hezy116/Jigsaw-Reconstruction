@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自动拼图重建</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="CS182 Problem #2 自动拼图重建项目展示。页面用交互滑块对比打乱碎片与重建结果，展示 4×5、6×8、8×10 三尺寸样例和 MGC 失败/learned 修复案例，并简述 L1、MGC+best-buddy、网格约束 pointer/portfolio 与 learned HGB 的方法进化。包含原 69 题与 Cleveland CC0 扩充 24 题的结果。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Gallery wall: cool archival paper, ultramarine accent, Fraunces display. */
+:root {
+  --bg: #f1f3ee;
+  --surface: #fbfcf9;
+  --surface-2: #e8ece5;
+  --ink: #17221b;
+  --muted: #5d6b61;
+  --line: #d5ddd4;
+  --accent: #1e56c9;
+  --accent-soft: #dfe8ff;
+  --good: #0b7a3b;
+  --bad: #c53b2f;
+  --warn: #9a6515;
+  --shadow: 0 18px 50px rgba(23, 34, 27, .09);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e1410;
+    --surface: #141c16;
+    --surface-2: #1b261e;
+    --ink: #edf3ec;
+    --muted: #a5b2a7;
+    --line: #2a372d;
+    --accent: #8fb3ff;
+    --accent-soft: #1e2c48;
+    --good: #58cf85;
+    --bad: #ff8173;
+    --warn: #e6a84c;
+    --shadow: 0 18px 50px rgba(0, 0, 0, .35);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e1410;
+  --surface: #141c16;
+  --surface-2: #1b261e;
+  --ink: #edf3ec;
+  --muted: #a5b2a7;
+  --line: #2a372d;
+  --accent: #8fb3ff;
+  --accent-soft: #1e2c48;
+  --good: #58cf85;
+  --bad: #ff8173;
+  --warn: #e6a84c;
+  --shadow: 0 18px 50px rgba(0, 0, 0, .35);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  width: min(1120px, 100%);
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.eyebrow {
+  margin: 0 0 1rem;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: .72rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 600; letter-spacing: -.015em; text-wrap: balance; }
+h1 { margin: 0; font-size: clamp(2.8rem, 8vw, 5.6rem); line-height: 1.03; }
+h1 em { font-style: italic; font-weight: 500; color: var(--accent); }
+h2 { margin: .4rem 0 0; font-size: clamp(1.7rem, 3.6vw, 2.6rem); line-height: 1.15; }
+h3 { margin: 0; font-size: 1.18rem; line-height: 1.3; }
+p { margin: 0; }
+.lede { margin-top: 1.4rem; max-width: 58ch; font-size: clamp(1.02rem, 1.5vw, 1.16rem); color: var(--muted); }
+.hero {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + clamp(2.6rem, 6vw, 4.6rem));
+  padding-bottom: clamp(2.2rem, 5vw, 3.6rem);
+  background:
+    radial-gradient(60rem 28rem at 92% -10%, var(--accent-soft), transparent 62%),
+    linear-gradient(180deg, var(--surface) 0%, var(--bg) 100%);
+  border-bottom: 1px solid var(--line);
+}
+.hero .wrap { padding-bottom: .2rem; }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.stat { background: var(--surface); padding: 1.05rem 1.15rem 1rem; min-width: 0; }
+.stat-value { display: block; font-family: "Fraunces", Georgia, serif; font-size: clamp(1.55rem, 2.6vw, 2.15rem); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat-label { display: block; margin-top: .35rem; font-size: .78rem; color: var(--muted); line-height: 1.4; }
+section { padding-block: clamp(3rem, 6vw, 5rem); }
+.section-head { margin-bottom: clamp(1.6rem, 3vw, 2.4rem); }
+.section-head p { margin-top: .65rem; max-width: 62ch; color: var(--muted); }
+.demo-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(1.5rem, 4vw, 3.4rem); align-items: center; }
+.slider-card { margin: 0; min-width: 0; }
+.compare {
+  --pos: 50%;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 6;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface-2);
+  box-shadow: var(--shadow);
+}
+.compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.compare .top { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.compare .divider {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: var(--pos);
+  width: 2px;
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.18);
+  transform: translateX(-1px);
+  pointer-events: none;
+}
+.compare .divider::after {
+  content: "↔";
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2.1rem; height: 2.1rem;
+  display: grid; place-items: center;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .92rem;
+  box-shadow: 0 2px 10px rgba(0,0,0,.25);
+}
+.compare-labels { display: flex; justify-content: space-between; margin-top: .7rem; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+input[type="range"] { width: 100%; margin: .45rem 0 .1rem; accent-color: var(--accent); cursor: ew-resize; }
+.caption { font-size: .8rem; color: var(--muted); }
+.demo-copy { min-width: 0; display: grid; gap: 1.1rem; }
+.demo-copy ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .55rem; color: var(--muted); }
+.demo-copy li::marker { color: var(--accent); }
+.demo-copy strong { color: var(--ink); font-weight: 600; }
+.metric-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip { display: inline-flex; align-items: baseline; gap: .35rem; padding: .4rem .65rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: .78rem; color: var(--muted); white-space: nowrap; }
+.chip b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; align-items: stretch; }
+.result-card { margin: 0; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+.result-media { background: var(--surface-2); aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.result-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.result-card figcaption { padding: .9rem 1rem 1rem; display: grid; gap: .2rem; }
+.result-card .tag { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.result-card .meta { font-size: .8rem; color: var(--muted); }
+.failure-figure { margin: 1.6rem 0 0; }
+.failure-figure img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); background: white; }
+.failure-figure figcaption { margin-top: .65rem; font-size: .8rem; color: var(--muted); max-width: 80ch; }
+.facts { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.1rem; }
+.fact { font-size: .78rem; padding: .4rem .7rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+.fact b { color: var(--ink); }
+.glossary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; margin-bottom: 1.1rem; }
+.gloss { display: flex; align-items: baseline; gap: .5rem; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: .82rem; color: var(--muted); min-width: 0; }
+.gloss-k { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .7rem; color: var(--accent); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+.flow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .8rem; align-items: stretch; margin-bottom: 1.2rem; }
+.flow-item { border: 1px solid var(--line); border-radius: 12px; padding: .85rem 1rem; background: var(--surface-2); font-size: .86rem; color: var(--muted); min-width: 0; }
+.flow-item b { color: var(--ink); }
+.flow-arrow { display: grid; place-items: center; color: var(--muted); font-size: 1.1rem; }
+.steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.2rem 1.25rem 1.3rem; display: grid; gap: .5rem; align-content: start; min-width: 0; }
+.step .num { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .72rem; letter-spacing: .1em; color: var(--accent); }
+.step .badge { justify-self: start; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .72rem; padding: .2rem .5rem; border-radius: 6px; background: var(--surface-2); color: var(--ink); }
+.step p { font-size: .9rem; color: var(--muted); }
+.step.final { background: linear-gradient(180deg, var(--accent-soft), var(--surface)); }
+.aside-note { margin-top: 1.2rem; padding: .9rem 1.1rem; border-left: 2px solid var(--warn); background: var(--surface); font-size: .86rem; color: var(--muted); border-radius: 0 10px 10px 0; }
+.aside-note b { color: var(--ink); }
+footer { border-top: 1px solid var(--line); background: var(--surface); padding-block: 2.2rem 2.8rem; }
+.foot-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 1.6rem 3rem; }
+footer h3 { font-size: 1.05rem; margin-bottom: .45rem; }
+footer p, footer li { font-size: .82rem; color: var(--muted); }
+footer ul { margin: 0; padding-left: 1.05rem; display: grid; gap: .35rem; }
+code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .88em; color: var(--ink); }
+.foot-note { margin-top: 1rem; font-size: .76rem; color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+@media (max-width: 860px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .demo-grid { grid-template-columns: 1fr; }
+  .compare { max-width: 520px; margin-inline: auto; }
+  .gallery-grid { grid-template-columns: 1fr; }
+  .result-media { aspect-ratio: 16 / 10; }
+  .steps { grid-template-columns: 1fr; }
+  .foot-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  .glossary { grid-template-columns: 1fr; }
+  .flow { grid-template-columns: 1fr; }
+  .flow-arrow { transform: rotate(90deg); }
+}
+@media (max-width: 430px) {
+  .stats { grid-template-columns: 1fr; }
+  .stat { padding: .9rem 1rem; }
+}
+</style>
+
+<style>
+.print-pair-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.print-pair-grid figure { margin: 0; }
+.print-pair-grid img { display: block; width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.print-pair-grid figcaption { margin-top: .35rem; text-align: center; font-size: .78rem; color: var(--muted); }
+@page { size: A4; margin: 12mm; }
+@media print {
+  :root:root { --bg:#ffffff; --surface:#ffffff; --surface-2:#f2f4f0; --ink:#17221b; --muted:#5d6b61; --line:#d5ddd4; --accent:#1e56c9; --accent-soft:#eef3ff; --good:#0b7a3b; --bad:#c53b2f; --warn:#9a6515; color-scheme: light; }
+  html, body { background: #ffffff !important; color: var(--ink) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-size: 10pt; line-height: 1.55; }
+  .wrap { width: 100%; padding-left: 0; padding-right: 0; }
+  .hero { margin-top: 0; padding-top: 2mm; padding-bottom: 6mm; background: #ffffff !important; border-bottom: 1px solid var(--line); }
+  .hero h1 { font-size: 40pt; }
+  .lede { font-size: 10.5pt; }
+  section { padding-block: 7mm; }
+  .section-head { margin-bottom: 4mm; break-after: avoid; }
+  h2 { font-size: 20pt; }
+  h3 { break-after: avoid; }
+  .stats { grid-template-columns: repeat(4, minmax(0, 1fr)); box-shadow: none; }
+  .stat { padding: .6rem .7rem; }
+  .stat-value { font-size: 17pt; }
+  .demo-grid { grid-template-columns: 1.05fr .95fr; gap: 6mm; }
+  .steps { grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .step, .result-card, .slider-card, .failure-figure, .flow, .glossary, .aside-note, .section-head { break-inside: avoid; }
+  .step { padding: .9rem 1rem; background: #ffffff !important; }
+  .step.final { background: #f4f7ff !important; }
+  .step p { font-size: 8.8pt; }
+  .glossary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .gloss, .chip, .fact { background: #ffffff !important; }
+  .flow { grid-template-columns: 1fr auto 1fr; }
+  .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4mm; }
+  .result-media { aspect-ratio: 4 / 3; }
+  .result-card figcaption { padding: .5rem .6rem .6rem; }
+  .failure-figure img { border-radius: 8px; }
+  .aside-note { background: #f7f8f5 !important; margin-top: .6rem; }
+  .foot-grid { grid-template-columns: 1.1fr .9fr; gap: 8mm; }
+  footer { padding-block: 6mm; }
+  input[type="range"], .compare-labels { display: none !important; }
+  a { text-decoration: none; }
+}
+</style>
+</head>
+<body>
+
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">CS182 · Problem #2 · Automatic Jigsaw Reconstruction</p>
+    <h1>把打散的画，<br><em>拼回去。</em></h1>
+    <p class="lede">给一堆打乱顺序的画作碎片和网格尺寸，恢复每块的行列位置，拼回完整图像。从像素差到梯度连续性，再到学习接缝置信度，四步把课程 69 题的 exact 从 65 推到 69（OOF）。</p>
+    <div class="stats" aria-label="关键结果">
+      <div class="stat"><span class="stat-value">65 → 69</span><span class="stat-label">exact solves / 69 题<br>MGC portfolio → learned</span></div>
+      <div class="stat"><span class="stat-value">24 / 24</span><span class="stat-label">开放授权扩充集<br>Cleveland CC0 外部测试</span></div>
+      <div class="stat"><span class="stat-value">99.1%</span><span class="stat-label">MGC pair top-1<br>瓶颈在长尾假边</span></div>
+      <div class="stat"><span class="stat-value">3 种尺寸</span><span class="stat-label">4×5 · 6×8 · 8×10<br>20 / 48 / 80 块</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="demo">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Input → Output</p>
+      <h2>从碎片到整幅画</h2>
+      <p>左边是 solver 真正看到的东西：只有打乱顺序的碎片和网格尺寸。右边是重建输出。</p>
+    </div>
+    <div class="demo-grid">
+            <figure class="slider-card">
+        <div class="print-pair-grid">
+          <figure><img src="assets/shuffled_436525_4x5.jpg" alt="打乱碎片"><figcaption>打乱碎片 · solver 输入</figcaption></figure>
+          <figure><img src="assets/solved_436525_4x5.jpg" alt="重建结果"><figcaption>重建结果 · exact</figcaption></figure>
+        </div>
+        <p class="caption">4×5 · 20 块：左边是打乱文件名的碎片，右边是拼合输出。</p>
+      </figure>
+      <div class="demo-copy">
+        <h3>输入很小，输出很完整</h3>
+        <ul>
+          <li><strong>只有碎片 + (R, C)。</strong>碎片保持原朝向、等大；文件名已按打乱顺序重命名，不带坐标。</li>
+          <li><strong>不看参考图。</strong>求解器不读取 reference 或 ground truth；参考图和真值只用于最后评测。</li>
+          <li><strong>输出每块的 (row, col) 与拼合图。</strong>三种网格：4×5（20 块）、6×8（48 块）、8×10（80 块）。</li>
+        </ul>
+        <div class="metric-row" aria-label="评测指标">
+          <span class="chip"><b>placement</b> 位置正确率</span>
+          <span class="chip"><b>neighbor</b> 邻接保持率</span>
+          <span class="chip"><b>exact</b> 整题全对</span>
+          <span class="chip"><b>runtime</b> 求解耗时</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="results" style="background: var(--surface); border-block: 1px solid var(--line);">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Output</p>
+      <h2>三种尺寸，整幅重建</h2>
+      <p>这些不是参考图，而是 solver 用碎片拼出的结果。扩充集上 MGC portfolio 与 learned 均为 24/24 exact。</p>
+    </div>
+    <div class="gallery-grid">
+      <figure class="result-card">
+        <div class="result-media"><img src="assets/success_4x5.jpg" alt="4×5 重建结果：Bellows 拳击画"></div>
+        <figcaption>
+          <span class="tag">4×5 · 20 pieces</span>
+          <h3>Bellows · 动作场景</h3>
+          <span class="meta">exact · placement 1.00 · neighbor 1.00/1.00</span>
+        </figcaption>
+      </figure>
+      <figure class="result-card">
+        <div class="result-media"><img src="assets/success_6x8.jpg" alt="6×8 重建结果：Dürer 版画"></div>
+        <figcaption>
+          <span class="tag">6×8 · 48 pieces</span>
+          <h3>Dürer · 版画线稿</h3>
+          <span class="meta">exact · placement 1.00 · neighbor 1.00/1.00</span>
+        </figcaption>
+      </figure>
+      <figure class="result-card">
+        <div class="result-media"><img src="assets/success_8x10.jpg" alt="8×10 重建结果：Yosemite 摄影"></div>
+        <figcaption>
+          <span class="tag">8×10 · 80 pieces</span>
+          <h3>Watkins · 风景摄影</h3>
+          <span class="meta">exact · placement 1.00 · neighbor 1.00/1.00</span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="failure">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Where it breaks</p>
+      <h2>失败不是平均精度不够，而是长尾假边</h2>
+      <p>MGC 的相对邻接几乎全对，但一条错位的边界就能让整幅画循环移一列：placement 变 0，neighbor 仍然很高。</p>
+    </div>
+    <p style="max-width: 70ch; color: var(--muted);">看下面这题：绿色邻接几乎铺满，只有最右侧一条红色竖缝。碎片彼此“谁挨着谁”基本正确，但整体列顺序循环错位。学习型兼容性把同一题修回 exact。</p>
+    <figure class="failure-figure">
+      <img src="assets/failure_437189.jpg" alt="437189_6x8：参考、MGC 预测与邻接边诊断、learned 修复结果">
+      <figcaption>437189_6x8。中图绿线 = 真实相邻关系保留，红线 = 被破坏的邻接。MGC portfolio：placement 0.00、neighbor 0.86/0.97；learned OOF：exact=1。</figcaption>
+    </figure>
+    <div class="facts">
+      <span class="fact"><b>4/4</b> MGC portfolio 失败均为 medium / flat-dark</span>
+      <span class="fact"><b>0</b> detail-rich 失败</span>
+      <span class="fact"><b>65/69 → 69/69</b> learned 修掉尾部案例</span>
+      <span class="fact"><b>+0.1pp</b> pair top-1 提升，却换来 4 题 exact</span>
+    </div>
+  </div>
+</section>
+
+<section id="methods" style="background: var(--surface); border-block: 1px solid var(--line);">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Method</p>
+      <h2>先给接缝打分，再拼成网格</h2>
+      <p>拼图算法只做两件事：<strong>兼容性打分</strong>——判断“A 的右边接 B 的左边”有多合理；<strong>装配</strong>——用这些分数选出一个每块只出现一次、填满网格的排列。四代方法分别在改进这两环。</p>
+    </div>
+    <div class="flow" aria-label="算法两步">
+      <div class="flow-item"><b>① 兼容性打分</b><br>每一对候选接缝得到一个代价：越低越像真接缝。输入只是两块碎片的边缘像素。</div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-item"><b>② 全局装配</b><br>让所有碎片各就各位、填满 R×C 网格，并使所有相邻接缝的总代价尽量低。</div>
+    </div>
+    <div class="glossary" aria-label="三个评测词">
+      <div class="gloss"><span class="gloss-k">placement</span><span>多少块放对了绝对位置</span></div>
+      <div class="gloss"><span class="gloss-k">neighbor</span><span>多少对相邻块仍然相邻</span></div>
+      <div class="gloss"><span class="gloss-k">exact</span><span>整题全部放对，全或无</span></div>
+    </div>
+    <div class="steps">
+      <article class="step">
+        <span class="num">01</span>
+        <h3>L1 / SSD + best-buddy：直接比颜色</h3>
+        <span class="badge">0 / 69 exact</span>
+        <p>最直觉的做法：把 A 右边一列像素和 B 左边一列像素逐点相减，颜色越接近，分数越低。best-buddy 只接受“A 最想接 B，B 也最想接 A”的配对，避免一厢情愿。</p>
+        <p>问题是相邻两列本来就不是同一列像素，它们的差本身就是一个颜色变化；在暗部、天空、画框区域，很多候选都差不多，分数接近随机。</p>
+      </article>
+      <article class="step">
+        <span class="num">02</span>
+        <h3>MGC + best-buddy：看颜色变化接不接得上</h3>
+        <span class="badge">39 / 69 exact</span>
+        <p>换个问法：不比较颜色像不像，而比较颜色变化（梯度）能不能接上。每块碎片内部沿着边界都有“典型的颜色变化方式”；跨过接缝的那一下变化如果和两边都不像，就说明不像真接缝。MGC 就是把这个“异常程度”量化成分数。</p>
+        <p>配上 best-buddy 后，单条接缝排序第一（pair top-1）已经到 99.1%，但 69 题里只有 39 题全对——少数特别便宜的假边会把整张网格带歪。</p>
+      </article>
+      <article class="step">
+        <span class="num">03</span>
+        <h3>网格约束 pointer → portfolio：把碎片放进格子</h3>
+        <span class="badge">58 → 65 / 69 exact</span>
+        <p>不再只看局部最优：按行填充网格，每个格子同时问左边和上边两个邻居“你希望谁挨着你”。两个指针指向同一块才把它放进去；冲突就换候选再试。</p>
+        <p>严格规则有时找不到完整解，就回退到 best-buddy 或 beam search（同时保留多个候选拼法），最后选指针违例最少的结果。exact 从 39 提到 65/69。</p>
+      </article>
+      <article class="step final">
+        <span class="num">04</span>
+        <h3>Learned seam confidence：让模型学“像不像真接缝”</h3>
+        <span class="badge">69 / 69 exact · 24 / 24 external</span>
+        <p>把每个候选接缝变成 18 个数字：颜色差、梯度是否连续、两边纹理/方差、MGC 分数和置信度等。用这些数字训练一个 HistGradientBoosting 分类器——一种在表格特征上很强的树模型，CPU 就能训练，不需要大网络。</p>
+        <p>训练样本来自训练原图：真相邻对是正例，随机非相邻对是负例；按原图分组做 5-fold 交叉验证——模型在 18 张画上训练，在完全没见过的 5 张画上测试（OOF），不会死记硬背。它学会把“看着像、其实是假”的边概率压低。</p>
+        <p>效果：pair top-1 只提高约 0.1 个百分点，但 4 个尾部失败消失，exact 65→69；在 8 张 Cleveland 新图的 24 题上外部测试也是 24/24。</p>
+      </article>
+    </div>
+    <div class="aside-note">
+      <b>为什么只修 4 题却重要？</b>exact 是全或无：哪怕 99% 的接缝都对，只要一条错边导致整体错位，placement 就可能变成 0。瓶颈不是平均精度，而是极少数假边。
+    </div>
+    <div class="aside-note" style="border-left-color: var(--line);">
+      <b>其他尝试：</b>LP 位置松弛 + Hungarian 取整在 4×5 可解（20/23），但 6×8/8×10 容易取整塌缩（6/23、1/23）；4×5 exact MILP 在 10 秒内超时。优化代理目标不等于重建真值。
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <h3>数据与边界</h3>
+      <ul>
+        <li>课程数据：23 张 Met CC0 原图 × 3 尺寸 = 69 题（4×5 / 6×8 / 8×10）。</li>
+        <li>扩展数据：8 张 Cleveland Museum of Art CC0 图像 × 3 = 24 题；来源、许可、SHA256 记录在 <code>data/open-license/sources.json</code>。</li>
+        <li>生成器保留打乱前坐标：<code>ground_truth.csv</code> + 每题 <code>manifest.json</code>（row / col / x / y / width / height / seed / crop）。</li>
+      </ul>
+    </div>
+    <div>
+      <h3>诚实边界</h3>
+      <ul>
+        <li>learned 69/69 是 <strong>grouped OOF</strong>：模型在 18 张原图训练、5 张未见原图测试；不是用全部 23 张图训练的部署模型。</li>
+        <li>外部 24/24 使用原 Met 23 图训练的模型，在 Cleveland 新图上测试。</li>
+        <li>代码与结果在 <code>jigsaw-project/</code>；报告与 slides 由组员撰写。</li>
+      </ul>
+      <p class="foot-note">Python 3.10 · CPU-only · 19 tests · 图：results/gallery、results/figures、results/extra。</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const cmp = document.getElementById('compare');
+  const range = document.getElementById('compare-range');
+  if (!cmp || !range) return;
+  const setPos = (v) => cmp.style.setProperty('--pos', v + '%');
+  range.addEventListener('input', (e) => setPos(e.target.value));
+  setPos(range.value);
+})();
+</script>
+
+<style>
+@media print {
+  body { font-size: 9.3pt; line-height: 1.5; }
+  .hero { padding-bottom: 4mm; }
+  .hero h1 { font-size: 34pt; }
+  .lede { font-size: 9.6pt; }
+  .stats { margin-top: 4mm; }
+  .stat { padding: .45rem .6rem; }
+  .stat-value { font-size: 15pt; }
+  .stat-label { font-size: .68rem; }
+  section { padding-block: 5mm; }
+  .section-head { margin-bottom: 3mm; }
+  h2 { font-size: 18pt; }
+  h3 { font-size: 10.5pt; }
+  .demo-grid { gap: 5mm; }
+  .demo-copy { gap: .7rem; }
+  .demo-copy ul { gap: .3rem; font-size: .82rem; }
+  .chip { font-size: .7rem; padding: .25rem .5rem; }
+  .glossary { margin-bottom: 3mm; gap: .5rem; }
+  .gloss { padding: .45rem .6rem; font-size: .75rem; }
+  .flow { margin-bottom: 3mm; gap: .5rem; }
+  .flow-item { padding: .6rem .75rem; font-size: .78rem; }
+  .steps { gap: 3mm; }
+  .step { padding: .75rem .85rem; gap: .3rem; }
+  .step p { font-size: 8.1pt; line-height: 1.45; }
+  .step .badge { font-size: .68rem; padding: .15rem .4rem; }
+  .aside-note { font-size: .76rem; padding: .55rem .75rem; margin-top: .5rem; }
+  .result-media { aspect-ratio: 16 / 10; }
+  .result-card figcaption { padding: .4rem .5rem .5rem; }
+  .result-card h3 { font-size: 9.8pt; }
+  .result-card .meta { font-size: .7rem; }
+  .result-card .tag { font-size: .64rem; }
+  .failure-figure { margin-top: 3mm; }
+  .failure-figure figcaption { font-size: .72rem; }
+  .facts { margin-top: .6rem; gap: .35rem; }
+  .fact { font-size: .7rem; padding: .28rem .5rem; }
+  footer { padding-block: 4mm; break-inside: avoid; }
+  .foot-grid { break-inside: avoid; }
+  footer p, footer li { font-size: .72rem; }
+  .foot-note { margin-top: .5rem; font-size: .68rem; }
+}
+</style>
+<style>
+@media print {
+  section { padding-block: 3.8mm; }
+  .hero { padding-bottom: 3mm; }
+  .hero h1 { font-size: 32pt; }
+  h2 { font-size: 17pt; }
+  .steps { gap: 2.4mm; }
+  .step { padding: .6rem .72rem; }
+  .step p { font-size: 7.65pt; line-height: 1.36; }
+  .aside-note { font-size: .71rem; padding: .45rem .65rem; margin-top: .35rem; }
+  footer { padding-block: 3mm; }
+  footer p, footer li { font-size: .68rem; }
+  .foot-note { font-size: .63rem; margin-top: .35rem; }
+  .foot-grid { gap: 4mm 8mm; }
+}
+</style>
+<style>
+@media print {
+  footer { padding-block: 1.5mm; }
+  footer h3 { font-size: .9rem; margin-bottom: .15rem; }
+  footer ul { gap: .12rem; padding-left: .95rem; }
+  footer p, footer li { font-size: .62rem; line-height: 1.35; }
+  .foot-note { font-size: .58rem; margin-top: .25rem; }
+  .foot-grid { gap: 2mm 8mm; }
+}
+</style>
+</body>
+</html>

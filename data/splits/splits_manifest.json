@@ -1,0 +1,110 @@
+{
+  "version": "1.0",
+  "splits": [
+    {
+      "name": "iid_5fold_original23",
+      "file": "iid_5fold_original23.json",
+      "split_type": "object_disjoint",
+      "sha256": "a16ce0e0963e0dec062f8c5b9d340202b1d4d26f36261ae5c220e03cfefc1347",
+      "description": "Object-grouped 5-fold on original 23 Met images."
+    },
+    {
+      "name": "iid_5fold_combined31",
+      "file": "iid_5fold_combined31.json",
+      "split_type": "object_disjoint",
+      "sha256": "a3adb8c8fcd0249a7d966be5a54a55e863ef8b6816e527eb88ca145f27581362",
+      "description": "Object-grouped 5-fold on 23 Met + 8 Cleveland images."
+    },
+    {
+      "name": "sealed_5_original23",
+      "file": "sealed_5_original23.json",
+      "split_type": "object_disjoint",
+      "sha256": "dab50ab35c30b62f886afef4489cdff8ffb338a5d0ee643dcb7bb4bf5fc1fb73",
+      "description": "Sealed 5-image test; 18-image dev pool."
+    },
+    {
+      "name": "loso_original23",
+      "file": "loso_original23.json",
+      "split_type": "object_disjoint",
+      "sha256": "779e8c4499317d326add868eb3ebe1f7591cd85a1ef00d01e6fdfb6ed8d8f0db",
+      "description": "Leave-one-painting-out 23 folds."
+    },
+    {
+      "name": "nested_group_cv_original23",
+      "file": "nested_group_cv_original23.json",
+      "split_type": "object_disjoint",
+      "sha256": "f7b71ddcf972f166a6ff7171c646f16816564bf6b8c942ef937377212736de81",
+      "description": "Nested 5x4 grouped CV."
+    },
+    {
+      "name": "low_data_learning_curve",
+      "file": "low_data_learning_curve.json",
+      "split_type": "object_disjoint",
+      "sha256": "bb1f04924f037af38a942f540defd94095fd405c45e51f1f497c4261a26beda7",
+      "description": "Low-data learning curve (1/3/5/10/18 images)."
+    },
+    {
+      "name": "domain_shift_met_to_cleveland",
+      "file": "domain_shift_met_to_cleveland.json",
+      "split_type": "object_disjoint",
+      "sha256": "50bd00de9ce0c0061f9e8eca87c3fcd96cf8b476d14e9ac0043318f90427587a",
+      "description": "Met -> Cleveland domain shift."
+    },
+    {
+      "name": "domain_shift_cleveland_to_met",
+      "file": "domain_shift_cleveland_to_met.json",
+      "split_type": "object_disjoint",
+      "sha256": "893d89b4a29097baa08cf1d1bc7c7f7cca6e8de03710d4cc49b7a33255989ac0",
+      "description": "Cleveland -> Met domain shift."
+    },
+    {
+      "name": "content_shift_nonflat_to_flat",
+      "file": "content_shift_nonflat_to_flat.json",
+      "split_type": "object_disjoint",
+      "sha256": "09e0ea4970daa0f2c706ee85487681154b70cac5f018261146cedb531968f806",
+      "description": "Non-flat -> flat/dark content shift."
+    },
+    {
+      "name": "content_shift_flat_to_nonflat",
+      "file": "content_shift_flat_to_nonflat.json",
+      "split_type": "object_disjoint",
+      "sha256": "ea839f0fae14204964a3d3f2401a09678a5768cbc183e228a0a3ef3813f853a0",
+      "description": "Flat/dark -> non-flat content shift."
+    },
+    {
+      "name": "medium_shift_painting_to_nonpainting",
+      "file": "medium_shift_painting_to_nonpainting.json",
+      "split_type": "object_disjoint",
+      "sha256": "9849165be3bdb8a445f4521028c9d209e7e24f4cabf4b019cf8264298c02bb73",
+      "description": "Painting -> print/drawing/photo medium shift."
+    },
+    {
+      "name": "size_shift_official",
+      "file": "size_shift_official.json",
+      "split_type": "controlled_shift",
+      "sha256": "23819f3c45ff58df74c09fa01bdb04af0a60712bc42dc770fd9e1f024ab46951",
+      "description": "Official size shift 4x5+6x8 -> 8x10."
+    },
+    {
+      "name": "size_shift_to_large",
+      "file": "size_shift_to_large.json",
+      "split_type": "controlled_shift",
+      "sha256": "566b5b405241ff4bf7735762405ecf3d4a8619a9144774b3e308444b6d0a0e06",
+      "description": "Official sizes -> large stress grids."
+    },
+    {
+      "name": "corruption_shift",
+      "file": "corruption_shift.json",
+      "split_type": "controlled_shift",
+      "sha256": "140e42e7536553e587f90dd61e5ae12d612a697d2d4371e6ed48019d2171563d",
+      "description": "Clean -> corruption ladder (mild/medium/severe/low-contrast)."
+    },
+    {
+      "name": "repeated_texture_shift",
+      "file": "repeated_texture_shift.json",
+      "split_type": "controlled_shift",
+      "sha256": "f1c46649999c5ee88fea73d3fc9746be5aaad5bb93e10fcec97b48b3c92c840b",
+      "description": "Clean -> synthetic repeated-texture shift."
+    }
+  ]
+}

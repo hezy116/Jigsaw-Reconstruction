@@ -1,0 +1,22 @@
+{
+  "train_objects_excluded": [
+    "108501",
+    "136510",
+    "156283",
+    "435617",
+    "436879",
+    "437189",
+    "437328",
+    "92937"
+  ],
+  "levels": [
+    "clean",
+    "mild",
+    "medium",
+    "severe",
+    "low_contrast"
+  ],
+  "n_bundles": 345,
+  "seed": 0,
+  "note": "trained on clean + 4 corruption augmentations of 19 Met + 4 Cleveland objects; stress objects held out"
+}

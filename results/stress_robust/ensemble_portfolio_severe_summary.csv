@@ -1,0 +1,4 @@
+suite,size,n,exact,placement,neighbor_h,neighbor_v,runtime
+corruptions/severe,4x5,8,7,0.875,1.0,0.9583,0.0009
+corruptions/severe,6x8,8,5,0.7344,0.9315,0.9406,0.8504
+corruptions/severe,8x10,8,0,0.3422,0.6667,0.6232,1.7597

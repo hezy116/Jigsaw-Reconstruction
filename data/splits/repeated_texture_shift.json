@@ -1,0 +1,42 @@
+{
+  "split_type": "controlled_shift",
+  "group_key": "object_id",
+  "objects_universe": [
+    "435617",
+    "436879",
+    "437328",
+    "92937",
+    "108501",
+    "136510"
+  ],
+  "train_objects": [
+    "435617",
+    "436879",
+    "437328",
+    "92937",
+    "108501",
+    "136510"
+  ],
+  "val_objects": [],
+  "test_objects": [
+    "435617",
+    "436879",
+    "437328",
+    "92937",
+    "108501",
+    "136510"
+  ],
+  "controlled_axes": {
+    "train_domains": [
+      "official_clean"
+    ],
+    "test_domains": [
+      "stress/repeated"
+    ]
+  },
+  "folds": [],
+  "description": "Same 6 images: test on synthetic near-repeated texture puzzles.",
+  "notes": "Near-duplicate pieces make local matching ambiguous; exact solve may be ill-posed without global constraints.",
+  "schema_version": "1.0",
+  "name": "repeated_texture_shift"
+}

@@ -1,0 +1,4 @@
+method,size,n,placement,neighbor_h,neighbor_v,exact,runtime_median_s
+learned,4x5,8,1.0,1.0,1.0,8,0.2919
+learned,6x8,8,1.0,1.0,1.0,8,0.7633
+learned,8x10,8,1.0,1.0,1.0,8,1.4832

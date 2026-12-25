@@ -1,0 +1,13 @@
+method,content,n,placement,neighbor_h,neighbor_v,exact
+mgc_bb,flat/dark,27,0.583,0.9205,0.9581,15
+mgc_bb,medium,15,0.4675,0.7819,0.8538,7
+mgc_bb,detail-rich,27,0.6657,0.8907,0.9225,17
+mgc_bb_repair,flat/dark,27,0.5901,0.9144,0.946,15
+mgc_bb_repair,medium,15,0.475,0.7657,0.7968,7
+mgc_bb_repair,detail-rich,27,0.6872,0.868,0.8714,17
+mgc_portfolio,flat/dark,27,0.9259,0.9875,0.997,25
+mgc_portfolio,medium,15,0.8667,0.9602,0.9705,13
+mgc_portfolio,detail-rich,27,1.0,1.0,1.0,27
+lp,flat/dark,27,0.5957,0.6749,0.6888,13
+lp,medium,15,0.5617,0.6601,0.6833,6
+lp,detail-rich,27,0.46,0.5895,0.6246,8

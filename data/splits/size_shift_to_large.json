@@ -1,0 +1,47 @@
+{
+  "split_type": "controlled_shift",
+  "group_key": "puzzle_size",
+  "objects_universe": [
+    "435617",
+    "436879",
+    "437328",
+    "92937",
+    "108501",
+    "136510"
+  ],
+  "train_objects": [
+    "435617",
+    "436879",
+    "437328",
+    "92937",
+    "108501",
+    "136510"
+  ],
+  "val_objects": [],
+  "test_objects": [
+    "435617",
+    "436879",
+    "437328",
+    "92937",
+    "108501",
+    "136510"
+  ],
+  "controlled_axes": {
+    "train_sizes": [
+      "4x5",
+      "6x8",
+      "8x10"
+    ],
+    "test_sizes": [
+      "6x14",
+      "10x12",
+      "12x16"
+    ],
+    "test_dataset": "data/stress/large"
+  },
+  "folds": [],
+  "description": "Same 6 images: train on official sizes, test on large / non-square stress grids (84/120/192 pieces).",
+  "notes": "Same objects; isolates scale effect.",
+  "schema_version": "1.0",
+  "name": "size_shift_to_large"
+}

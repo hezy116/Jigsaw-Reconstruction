@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.edge-tmp/
+showcase/.edge-tmp/
+
+# Large datasets: regenerate from raw sources with code/experiments scripts
+data/open-license/raw/
+data/open-license/generated/
+data/stress/
+data/open-license/_meta/cleveland_candidates.json
+data/open-license/_meta/cleveland_Print.json
+data/open-license/_meta/cleveland_Photograph.json
+data/open-license/_meta/cleveland_Drawing.json
+
+# Large transient outputs (keep summary CSV/MD/JSON and figures)
+results/predictions/
+results/extra/predictions/
+results/extra_learned/predictions/
+results/learned_oof_predictions/
+results/cli_smoke/

@@ -1,0 +1,51 @@
+{
+  "split_type": "controlled_shift",
+  "group_key": "object_id",
+  "objects_universe": [
+    "435617",
+    "436879",
+    "437189",
+    "437328",
+    "92937",
+    "108501",
+    "136510",
+    "156283"
+  ],
+  "train_objects": [
+    "435617",
+    "436879",
+    "437189",
+    "437328",
+    "92937",
+    "108501",
+    "136510",
+    "156283"
+  ],
+  "val_objects": [],
+  "test_objects": [
+    "435617",
+    "436879",
+    "437189",
+    "437328",
+    "92937",
+    "108501",
+    "136510",
+    "156283"
+  ],
+  "controlled_axes": {
+    "train_domains": [
+      "corruptions/clean"
+    ],
+    "test_domains": [
+      "corruptions/mild",
+      "corruptions/medium",
+      "corruptions/severe",
+      "corruptions/low_contrast"
+    ]
+  },
+  "folds": [],
+  "description": "Same 8 images: train/calibrate on clean, test on 4 degradation levels.",
+  "notes": "Controlled robustness split; objects intentionally overlap; see data/stress/corruptions.",
+  "schema_version": "1.0",
+  "name": "corruption_shift"
+}

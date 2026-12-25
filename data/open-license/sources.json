@@ -1,0 +1,163 @@
+{
+  "institution": "Cleveland Museum of Art",
+  "open_access_policy": "https://www.clevelandart.org/open-access",
+  "license": "CC0 1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "note": "Print JPEGs downloaded from the Cleveland Open Access API; all objects report share_license_status=CC0.",
+  "images": [
+    {
+      "object_id": "92937",
+      "accession_number": "1922.1133",
+      "title": "Stag at Sharkey's",
+      "creators": [
+        "George Bellows (American, 1882–1925)"
+      ],
+      "creation_date": "1909",
+      "type": "Painting",
+      "collection": "American - Painting",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "object_url": "https://clevelandart.org/art/1922.1133",
+      "image_url": "https://openaccess-cdn.clevelandart.org/1922.1133/1922.1133_print.jpg",
+      "image_file": "raw\\92937.jpg",
+      "width": 3400,
+      "height": 2542,
+      "sha256": "7b2f715bd76ef70aa529567d498fec17d990f3ced303c450a0a25181ac5dd059"
+    },
+    {
+      "object_id": "136510",
+      "accession_number": "1960.81",
+      "title": "Water Lilies (Agapanthus)",
+      "creators": [
+        "Claude Monet (French, 1840–1926)"
+      ],
+      "creation_date": "c. 1915–26",
+      "type": "Painting",
+      "collection": "Mod Euro - Painting 1800-1960",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "object_url": "https://clevelandart.org/art/1960.81",
+      "image_url": "https://openaccess-cdn.clevelandart.org/1960.81/1960.81_print.jpg",
+      "image_file": "raw\\136510.jpg",
+      "width": 3400,
+      "height": 1581,
+      "sha256": "a43abfac21743591b3ac4f0a6045f54f05964fefa01697c8fe5fb91b55e2e292"
+    },
+    {
+      "object_id": "108501",
+      "accession_number": "1926.211",
+      "title": "Melencolia I",
+      "creators": [
+        "Albrecht Dürer (German, 1471–1528)"
+      ],
+      "creation_date": "1514",
+      "type": "Print",
+      "collection": "PR - Engraving",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "object_url": "https://clevelandart.org/art/1926.211",
+      "image_url": "https://openaccess-cdn.clevelandart.org/1926.211/1926.211_print.jpg",
+      "image_file": "raw\\108501.jpg",
+      "width": 2693,
+      "height": 3400,
+      "sha256": "1e5851701e9ec19a63ec5faa2d94294a0680a948c5595e0d7ffc3629bdb5d515"
+    },
+    {
+      "object_id": "112932",
+      "accession_number": "1931.50",
+      "title": "Beatrice",
+      "creators": [
+        "Odilon Redon (French, 1840–1916)",
+        "Auguste Clot (French, 1858–1936)",
+        "Ambroise Vollard (French, 1867–1939)"
+      ],
+      "creation_date": "1897",
+      "type": "Print",
+      "collection": "PR - Lithograph",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "object_url": "https://clevelandart.org/art/1931.50",
+      "image_url": "https://openaccess-cdn.clevelandart.org/1931.50/1931.50_print.jpg",
+      "image_file": "raw\\112932.jpg",
+      "width": 3020,
+      "height": 3400,
+      "sha256": "e1c1ff121a750b284e23a7a940ec1cd5cf1e03782148c3f4ad54b194e7b86106"
+    },
+    {
+      "object_id": "156283",
+      "accession_number": "1992.12",
+      "title": "Bridal Veil, Yosemite",
+      "creators": [
+        "Carleton E. Watkins (American, 1829–1916)"
+      ],
+      "creation_date": "1865–66",
+      "type": "Photograph",
+      "collection": "Photography",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "object_url": "https://clevelandart.org/art/1992.12",
+      "image_url": "https://openaccess-cdn.clevelandart.org/1992.12/1992.12_print.jpg",
+      "image_file": "raw\\156283.jpg",
+      "width": 3400,
+      "height": 2738,
+      "sha256": "7a6d5c71594f6d11b9156349bb82198f3b5e80ff4e03b5d7811730076a818597"
+    },
+    {
+      "object_id": "155859",
+      "accession_number": "1991.162",
+      "title": "Untitled (Farm Animals)",
+      "creators": [
+        "Adolphe Braun (French, 1812–1877)"
+      ],
+      "creation_date": "1850s",
+      "type": "Photograph",
+      "collection": "Photography",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "object_url": "https://clevelandart.org/art/1991.162",
+      "image_url": "https://openaccess-cdn.clevelandart.org/1991.162/1991.162_print.jpg",
+      "image_file": "raw\\155859.jpg",
+      "width": 3400,
+      "height": 2287,
+      "sha256": "bc7d13b51f25a9ba839ea8838aeaef8ddc53cfb616f436f0bb2a68c93747c75b"
+    },
+    {
+      "object_id": "110565",
+      "accession_number": "1929.13",
+      "title": "Fighting Horses",
+      "creators": [
+        "Théodore Géricault (French, 1791–1824)"
+      ],
+      "creation_date": "c. 1820",
+      "type": "Drawing",
+      "collection": "DR - French",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "object_url": "https://clevelandart.org/art/1929.13",
+      "image_url": "https://openaccess-cdn.clevelandart.org/1929.13/1929.13_print.jpg",
+      "image_file": "raw\\110565.jpg",
+      "width": 3400,
+      "height": 2505,
+      "sha256": "885d6956e76ce2e7a840c8c3c4e0d3914cb56e701479b4ade67007c8cc88d85a"
+    },
+    {
+      "object_id": "148753",
+      "accession_number": "1926.1976",
+      "title": "Violette Heymann",
+      "creators": [
+        "Odilon Redon (French, 1840–1916)"
+      ],
+      "creation_date": "1910",
+      "type": "Drawing",
+      "collection": "DR - French",
+      "license": "CC0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "object_url": "https://clevelandart.org/art/1926.1976",
+      "image_url": "https://openaccess-cdn.clevelandart.org/1926.1976/1926.1976_print.jpg",
+      "image_file": "raw\\148753.jpg",
+      "width": 3400,
+      "height": 2665,
+      "sha256": "ea21d6b95131e87c37ab0fa934da7fca5dc0b928b97c79ff84662cf00986eec3"
+    }
+  ]
+}
