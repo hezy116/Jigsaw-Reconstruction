@@ -442,6 +442,7 @@ def solve_portfolio(
     calibrate: str | None = "median",
     top_k: int = 5,
     beam_width: int = 500,
+    cyclic_repair: bool = False,
 ) -> AssemblyResult:
     """Pointer first; otherwise pick the candidate with fewest pointer violations.
 
@@ -470,6 +471,12 @@ def solve_portfolio(
     # order (BB before beam on ties).
     candidates.sort(key=lambda t: (t[0], 0 if t[1].method == "best_buddy" else 1))
     best_v, best = candidates[0]
+    if cyclic_repair:
+        from .improve import cyclic_shift_search
+
+        cyc = cyclic_shift_search(best.assignment, C, rows, cols, calibrate=calibrate)
+        best.assignment = cyc.assignment
+        best_v = pointer_violations(C, best.assignment, rows, cols, calibrate=calibrate)
     best.status = f"fallback_viol={best_v}"
     best.method = "portfolio_" + best.method
     best.conflicts = best_v

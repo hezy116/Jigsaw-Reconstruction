@@ -223,6 +223,78 @@ def _try_cycle(
     return int(best_rot != 0)
 
 
+def _scale_invariant_penalty(M: np.ndarray) -> np.ndarray:
+    """Mutual-best-pointer violation + normalized row/col rank penalty."""
+    n = M.shape[0]
+    best_out = np.argmin(M, axis=1)
+    best_in = np.argmin(M, axis=0)
+    # 0-indexed rank along each row and column
+    order_r = np.argsort(M, axis=1, kind="stable")
+    rank_r = np.empty_like(M, dtype=np.float64)
+    rows_idx = np.arange(n)[:, None]
+    rank_r[rows_idx, order_r] = np.arange(n)[None, :] / max(1, n - 1)
+
+    order_c = np.argsort(M, axis=0, kind="stable")
+    rank_c = np.empty_like(M, dtype=np.float64)
+    cols_idx = np.arange(n)[None, :]
+    rank_c[order_c, cols_idx] = np.arange(n)[:, None] / max(1, n - 1)
+
+    viol_out = (best_out[:, None] != np.arange(n)[None, :]).astype(np.float64)
+    viol_in = (best_in[None, :] != np.arange(n)[:, None]).astype(np.float64)
+    return viol_out + viol_in + 0.1 * (rank_r + rank_c)
+
+
+def cyclic_shift_search(
+    assignment: dict[int, tuple[int, int]],
+    C: CompatMatrices,
+    rows: int,
+    cols: int,
+    *,
+    unary: np.ndarray | None = None,
+    unary_weight: float = 1.0,
+    calibrate: str | None = "median",
+) -> ImproveResult:
+    """Enumerate all rows*cols 2D cyclic shifts (torus unwrap) and pick lowest energy.
+
+    Uses scale-invariant mutual-pointer violation + rank-normalized seam cost
+    (rather than raw additive MGC sum) so dark/flat border frames do not bias
+    the solver toward wrapping high-detail interior seams to the outside.
+    """
+    H = np.asarray(C.H, dtype=np.float64).copy()
+    V = np.asarray(C.V, dtype=np.float64).copy()
+    if calibrate:
+        H, V = calibrate_directions(H, V, method=calibrate)
+    pen_H = _scale_invariant_penalty(H)
+    pen_V = _scale_invariant_penalty(V)
+    grid = _to_grid(assignment, C, rows, cols)
+
+    def _total_energy(g: dict[tuple[int, int], int]) -> float:
+        e = grid_cost(g, pen_H, pen_V, rows, cols)
+        if unary is not None and unary_weight != 0.0:
+            e += float(unary_weight) * sum(float(unary[idx, r, c]) for (r, c), idx in g.items())
+        return e
+
+    initial = _total_energy(grid)
+    best_energy = initial
+    best_grid = dict(grid)
+    for dr in range(rows):
+        for dc in range(cols):
+            if dr == 0 and dc == 0:
+                continue
+            rolled = {((r + dr) % rows, (c + dc) % cols): idx for (r, c), idx in grid.items()}
+            e = _total_energy(rolled)
+            if e < best_energy - 1e-12:
+                best_energy = e
+                best_grid = rolled
+    return ImproveResult(
+        assignment=_from_grid(best_grid, C),
+        initial_cost=initial,
+        final_cost=best_energy,
+        passes=1,
+        status="cyclic_improved" if best_energy < initial - 1e-12 else "ok",
+    )
+
+
 def local_search(
     assignment: dict[int, tuple[int, int]],
     C: CompatMatrices,
@@ -233,6 +305,7 @@ def local_search(
     max_passes: int = 20,
     use_blocks: bool = True,
     use_cycles: bool = True,
+    use_cyclic: bool = False,
 ) -> ImproveResult:
     H = np.asarray(C.H, dtype=np.float64).copy()
     V = np.asarray(C.V, dtype=np.float64).copy()
@@ -240,6 +313,9 @@ def local_search(
         H, V = calibrate_directions(H, V, method=calibrate)
     grid = _to_grid(assignment, C, rows, cols)
     initial = grid_cost(grid, H, V, rows, cols)
+    if use_cyclic:
+        cyc = cyclic_shift_search(_from_grid(grid, C), C, rows, cols, calibrate=calibrate)
+        grid = _to_grid(cyc.assignment, C, rows, cols)
     swaps = blocks = cycles = 0
     passes = 0
     for p in range(max_passes):
@@ -252,6 +328,9 @@ def local_search(
         cycles += c
         if s + b + c == 0:
             break
+    if use_cyclic:
+        cyc = cyclic_shift_search(_from_grid(grid, C), C, rows, cols, calibrate=calibrate)
+        grid = _to_grid(cyc.assignment, C, rows, cols)
     final = grid_cost(grid, H, V, rows, cols)
     return ImproveResult(
         assignment=_from_grid(grid, C),

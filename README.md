@@ -7,8 +7,16 @@
 
 ---
 
-## 1. 目前进度（2026-12-25）
+## 1. 目前进度（2026-12-26）
 
+- **v2 神经-符号全面升级（2026-12-26）**：
+  - **4 域真实基准（`data/benchmark_v2/`）**：覆盖 `art` / `architecture` / `document` / `natural` 四大真实场景，新增物理缺缝阶梯（`gap_0`–`gap_12` px）、独立碎片光度漂移（`piece_drift`）、撕纸条切分（`shred_strip`）与裁切抖动（`jitter_crop`）。
+  - **多尺度几何 + 拓扑优化 + VFM/VLM/GPU 突破**：
+    - `stress/severe` 从 12/24（8×10 0/8）提升至 **23/24 (95.8%, placement 98.5%)**；
+    - `gap_4` **19/24 (pl 96.1%)**、`gap_8` **17/24 (pl 87.7% with GPU)**、`gap_12` **13/24 (54.2% with DeepSeek VLM)**、`piece_drift` **17/24 (pl 87.5%)**、`jitter_crop` **16/16 (100%)**、`shred_strip` **31/32 (96.9%)**；
+    - 集群 `CS172` GPU 完成 `SeamCNN2D` + `DINOv2-Base/SigLIP`、端到端 `Transformer+Sinkhorn`（0/24 实证对比）与 `SDXL-Inpaint` 外绘实测；
+    - 31 个 pytest 单元测试全部通过。
+  - **核心总结与叙事文档**：[`results/final_summary/master_summary.md`](results/final_summary/master_summary.md)、[`experiments/insights_log.md`](experiments/insights_log.md)（Finding #01–#15）、[`experiments/storyline_design.md`](experiments/storyline_design.md)。
 - **基础流程**：生成器、solver CLI、评测器（placement / neighbor / exact / runtime）、学习模型训练与推理全部完成。
 - **原课程 69 题**（23 Met 图 × 3 尺寸）：学习型 M6（Learned-HGB）OOF **69/69 exact**；经典最优 M4（MGC portfolio）**65/69**。
 - **开放授权扩充 24 题**（8 Cleveland CC0 图 × 3 尺寸）：M4 **24/24**，M6 external **24/24**；来源/许可/SHA256 已记录。

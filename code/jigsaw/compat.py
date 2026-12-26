@@ -214,15 +214,16 @@ def _mahalanobis_pairs(
 
     ``cross`` shape (N,N,L,3).  For ``mode='left'`` the mean/cov belong to the
     first (left/top) piece and ``cross`` is used directly.  For
-    ``mode='right'`` they belong to the second (right/bottom) piece and the
-    negated cross gradient is used, as in the MGC reverse term.
+    ``mode='right'`` they belong to the second (right/bottom) piece; since
+    ``_edge_gradient_samples`` already orients all gradients in the positive
+    reading direction (+x / +y), ``cross`` is used directly here as well.
     """
     if mode == "left":
         diff = cross - mus[:, None, None, :]
         # diff: (i,j,l,a); inv: (i,a,b) -> quadratic form per pixel
         quad = np.einsum("ijla,iab,ijlb->ijl", diff, invs, diff)
     elif mode == "right":
-        diff = -cross - mus[None, :, None, :]
+        diff = cross - mus[None, :, None, :]
         # covariance indexed by the right/bottom piece j
         quad = np.einsum("ijla,jab,ijlb->ijl", diff, invs, diff)
     else:

@@ -94,7 +94,7 @@ def _direction_features(A: np.ndarray, B: np.ndarray, D: np.ndarray) -> np.ndarr
 
     Ac = A - A.mean(axis=1, keepdims=True)
     Bc = B - B.mean(axis=1, keepdims=True)
-    num = (Ac[None, :, :, :] * Bc[:, None, :, :]).mean(axis=2).mean(axis=2)
+    num = (Ac[:, None, :, :] * Bc[None, :, :, :]).mean(axis=2).mean(axis=2)
     den = Ac.std(axis=1).mean(axis=1)[:, None] * Bc.std(axis=1).mean(axis=1)[None, :]
     ncc = num / (den + EPS)
 

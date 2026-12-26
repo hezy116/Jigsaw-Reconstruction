@@ -8,6 +8,11 @@ showcase/.edge-tmp/
 data/open-license/raw/
 data/open-license/generated/
 data/stress/
+data/benchmark_v2/raw/
+data/benchmark_v2/suites/
+data/benchmark_v2/train_clean/
+data/benchmark_v2/dino_cache/
+data/weights/
 data/open-license/_meta/cleveland_candidates.json
 data/open-license/_meta/cleveland_Print.json
 data/open-license/_meta/cleveland_Photograph.json
@@ -19,3 +24,7 @@ results/extra/predictions/
 results/extra_learned/predictions/
 results/learned_oof_predictions/
 results/cli_smoke/
+results/phase2_vfm/step4_candidates.json
+results/phase1_v2/*.joblib
+results/phase2_vfm/*.joblib
+results/phase3_gpu/*.pt

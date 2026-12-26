@@ -43,7 +43,26 @@ from jigsaw.stress import CORRUPTIONS, CORRUPTION_OBJECTS, apply_corruption  # n
 LEVELS = ["clean", "mild", "medium", "severe", "low_contrast"]
 
 
-def _augment_images(images: np.ndarray, level: str, rng: np.random.Generator) -> np.ndarray:
+def _reconstruct_canvas(
+    images: np.ndarray, piece_ids: list[int], gt: dict[int, tuple[int, int]], rows: int, cols: int
+) -> np.ndarray:
+    ph, pw = images.shape[1], images.shape[2]
+    canvas = np.zeros((rows * ph, cols * pw, 3), dtype=images.dtype)
+    idx = {pid: i for i, pid in enumerate(piece_ids)}
+    for pid, (r, c) in gt.items():
+        canvas[r * ph : (r + 1) * ph, c * pw : (c + 1) * pw] = images[idx[pid]]
+    return canvas
+
+
+def _augment_images(
+    images: np.ndarray,
+    piece_ids: list[int],
+    gt: dict[int, tuple[int, int]],
+    rows: int,
+    cols: int,
+    level: str,
+    rng: np.random.Generator,
+) -> np.ndarray:
     if level == "clean":
         return images
     params = dict(CORRUPTIONS[level])
@@ -52,10 +71,17 @@ def _augment_images(images: np.ndarray, level: str, rng: np.random.Generator) ->
     if "cast" in params:
         b, g, r = params["cast"]
         params["cast"] = (r, g, b)
-    out = np.stack([apply_corruption(im, params, rng) for im in images], axis=0)
-    if params.get("erosion", 0) > 0:
-        k = int(params["erosion"])
-        out = out[:, k:-k, k:-k, :]
+    canvas = _reconstruct_canvas(images, piece_ids, gt, rows, cols)
+    degraded = apply_corruption(canvas, params, rng)
+    ph, pw = images.shape[1], images.shape[2]
+    k = int(params.get("erosion", 0))
+    idx = {pid: i for i, pid in enumerate(piece_ids)}
+    out = np.empty((len(piece_ids), ph - 2 * k, pw - 2 * k, 3), dtype=images.dtype)
+    for pid, (r, c) in gt.items():
+        tile = degraded[r * ph : (r + 1) * ph, c * pw : (c + 1) * pw]
+        if k > 0:
+            tile = tile[k : ph - k, k : pw - k]
+        out[idx[pid]] = tile
     return out
 
 
@@ -71,7 +97,9 @@ def build_training_bundles(exclude: set[str]) -> dict:
             seed_base = zlib.crc32(pid.encode()) % 100000
             for li, level in enumerate(LEVELS):
                 rng = np.random.default_rng(seed_base + li * 97)
-                imgs = _augment_images(pz.images, level, rng)
+                imgs = _augment_images(
+                    pz.images, pz.piece_ids, gt_all[pid], rows, cols, level, rng
+                )
                 C = mgc_matrices(imgs, piece_ids=pz.piece_ids)
                 bundles[f"{pid}__{level}"] = extract_features(
                     imgs, C, gt_all[pid], rows, cols

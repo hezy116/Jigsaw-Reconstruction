@@ -3,7 +3,20 @@
 import re
 from pathlib import Path
 
-CORE = ["io.py", "compat.py", "assemble.py", "improve.py", "lp_solver.py", "learned.py"]
+CORE = [
+    "io.py",
+    "compat.py",
+    "assemble.py",
+    "improve.py",
+    "lp_solver.py",
+    "learned.py",
+    "features_v2.py",
+    "global_opt.py",
+    "vfm_dinov2.py",
+    "vlm_arbiter.py",
+    "outpaint.py",
+    "seam_net.py",
+]
 
 
 def _strip_docstrings(text: str) -> str:
